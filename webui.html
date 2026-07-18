@@ -1,0 +1,474 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>抖音直播人气票 Roll 工具</title>
+    <!-- 引用线上 Arco UMD 资源，遵循 UI引用文档.md 规范 -->
+    <link
+      rel="stylesheet"
+      href="https://your-site.example.com/UI/vendor/arco.index.css"
+    />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background: #0b0c10;
+        font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei",
+          "Helvetica Neue", Arial, sans-serif;
+      }
+
+      #root {
+        height: 100%;
+      }
+
+      .app-root {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: radial-gradient(
+          circle at 15% 20%,
+          rgba(255, 255, 255, 0.06),
+          transparent 50%
+        );
+        color: #ffffff;
+      }
+
+      .app-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 24px;
+        border-bottom: 1px solid #3c3f51;
+        background: #111320;
+      }
+
+      .app-title {
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .app-room {
+        font-size: 13px;
+        color: #b0b3c0;
+      }
+
+      .app-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 12px 24px 0;
+        box-sizing: border-box;
+      }
+
+      .top-bar {
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+
+      .top-bar .primary {
+        /* 更亮的蓝色 + 加粗字体，突出“人气票”三字 */
+        color: #1f6feb;
+        font-weight: 700;
+        margin: 0 2px;
+      }
+
+      .panel {
+        background: #151826;
+        border: 1px solid #3c3f51;
+        border-radius: 2px;
+        padding: 4px 8px 8px;
+        box-sizing: border-box;
+      }
+
+      .panel + .panel {
+        margin-top: 12px;
+      }
+
+      .logs-box {
+        background: transparent;
+        color: #cfd2e3;
+        font-size: 12px;
+        line-height: 1.6;
+        white-space: pre;
+        overflow-y: auto;
+        height: 180px;
+      }
+
+      .footer {
+        padding: 8px 24px 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .footer-status {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #a0a3b1;
+      }
+
+      /* -------- Arco Table 深色主题覆写 -------- */
+      .arco-table,
+      .arco-table-header,
+      .arco-table-body,
+      .arco-table-content,
+      .arco-table-element {
+        background-color: #151826 !important;
+      }
+
+      .arco-table-header,
+      .arco-table-th {
+        background-color: #111320 !important;
+        color: #e5e7eb !important;
+        border-color: #2b3245 !important;
+      }
+
+      .arco-table-body .arco-table-tr {
+        background-color: #151826 !important;
+      }
+
+      .arco-table-body .arco-table-tr:hover {
+        background-color: #1c2133 !important;
+      }
+
+      .arco-table-td {
+        background-color: #151826 !important;
+        border-color: #2b3245 !important;
+        color: #e5e7eb !important;
+      }
+
+      .arco-table-border .arco-table-container {
+        border-color: #2b3245 !important;
+      }
+
+      .rank-icon {
+        width: 20px;
+        height: 20px;
+        vertical-align: middle;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- React & Arco UMD -->
+    <script src="https://your-site.example.com/UI/vendor/react.production.min.js"></script>
+    <script src="https://your-site.example.com/UI/vendor/react-dom.production.min.js"></script>
+    <script src="https://your-site.example.com/UI/vendor/arco.min.js"></script>
+
+    <script>
+      // 兼容多种 UMD 全局命名
+      const ArcoLib =
+        window.arco ||
+        window.Arco ||
+        window['@arco-design/web-react'] ||
+        window.ArcoDesign ||
+        {};
+
+      const { Table, Button, Message } = ArcoLib;
+
+      if (!Table || !Button) {
+        document.getElementById('root').innerHTML =
+          '<div style="padding:16px;color:#f66;font-weight:600">Arco UI 资源加载失败，请检查 https://your-site.example.com/UI/vendor/ 路径。</div>';
+      } else {
+        const { useState, useEffect } = React;
+
+        // 名次列渲染：前 3 名用图标，其余显示数字
+        const renderRankCell = (col, record) => {
+          const rank = record && record.rank;
+          let iconSrc = null;
+          if (rank === 1) iconSrc = 'icons/1.png';
+          else if (rank === 2) iconSrc = 'icons/2.png';
+          else if (rank === 3) iconSrc = 'icons/3.png';
+
+          if (iconSrc) {
+            return React.createElement('img', {
+              src: iconSrc,
+              className: 'rank-icon',
+              alt: `#${rank}`,
+            });
+          }
+          return String(rank || '');
+        };
+
+        const columns = [
+          {
+            title: '名次',
+            dataIndex: 'rank',
+            width: 80,
+            align: 'center',
+            render: renderRankCell,
+          },
+          {
+            title: '用户',
+            dataIndex: 'user',
+            ellipsis: true,
+          },
+          // 根据需求，前端不再展示“人气票数”这一列
+          {
+            title: '最大Roll',
+            dataIndex: 'maxRoll',
+            width: 100,
+            align: 'center',
+          },
+        ];
+
+        function App() {
+          const [data, setData] = useState([]);
+          const [logs, setLogs] = useState([]);
+          const [running, setRunning] = useState(false);
+          const [status, setStatus] = useState('就绪');
+          const [roomId, setRoomId] = useState('未连接');
+
+          // 初始化：等待 pywebview 就绪后，获取/设置房间号
+          useEffect(() => {
+            const init = () => {
+              if (!(window.pywebview && window.pywebview.api && window.pywebview.api.get_room_id)) {
+                return;
+              }
+              (async () => {
+                try {
+                  const rid = await window.pywebview.api.get_room_id();
+                  if (rid) {
+                    setRoomId(rid);
+                    return;
+                  }
+                  // 尚未设置房间号时，使用 prompt 询问一次
+                  if (window.pywebview.api.set_room) {
+                    const raw = window.prompt(
+                      '请输入直播间房间号或链接：\n示例：504448096643 或 https://live.douyin.com/504448096643'
+                    );
+                    if (!raw) {
+                      // 用户取消，不设置房间号
+                      setStatus('尚未设置直播间，请点击“开始”前先重新打开程序并输入房间号');
+                      return;
+                    }
+                    try {
+                      const res = await window.pywebview.api.set_room(raw);
+                      if (res && res.ok && res.room_code) {
+                        setRoomId(res.room_code);
+                      } else if (res && res.ok === false) {
+                        Message.error(res.error || '设置直播间失败');
+                      }
+                    } catch (e) {
+                      console.error(e);
+                      Message.error('设置直播间失败，请检查房间号或后端日志');
+                    }
+                  }
+                } catch (e) {
+                  console.error(e);
+                }
+              })();
+            };
+
+            if (window.pywebview && window.pywebview.api) {
+              init();
+            } else {
+              window.addEventListener('pywebviewready', init, { once: true });
+            }
+
+            return () => {
+              window.removeEventListener('pywebviewready', init);
+            };
+          }, []);
+
+          // 定时从后端拉取排行榜与日志（在 pywebview ready 后启动）
+          useEffect(() => {
+            let timer = null;
+
+            const startPolling = () => {
+              if (!(window.pywebview && window.pywebview.api)) {
+                return;
+              }
+
+              const tick = async () => {
+                try {
+                  const [stats, logLines] = await Promise.all([
+                    window.pywebview.api.get_stats(),
+                    window.pywebview.api.get_logs(200),
+                  ]);
+                  if (Array.isArray(stats)) {
+                    setData(stats);
+                  }
+                  if (Array.isArray(logLines)) {
+                    setLogs(logLines);
+                  }
+                } catch (e) {
+                  console.error(e);
+                } finally {
+                  timer = setTimeout(tick, 1000);
+                }
+              };
+
+              tick();
+            };
+
+            if (window.pywebview && window.pywebview.api) {
+              startPolling();
+            } else {
+              const handler = () => {
+                startPolling();
+              };
+              window.addEventListener('pywebviewready', handler, { once: true });
+            }
+
+            return () => {
+              if (timer) {
+                clearTimeout(timer);
+              }
+              // 移除事件监听（如果之前注册过）
+              window.removeEventListener('pywebviewready', startPolling);
+            };
+          }, []);
+
+          // 开始 / 停止 按钮：同一个按钮，依据 running 状态切换功能
+          const handleClick = async () => {
+            if (!(window.pywebview && window.pywebview.api)) {
+              Message.error('后端尚未就绪，请稍后重试');
+              return;
+            }
+
+            // 未运行 -> 调用 start_roll 开始
+            if (!running) {
+              if (!window.pywebview.api.start_roll) {
+                Message.error('后端未实现 start_roll 接口');
+                return;
+              }
+              setStatus('正在连接直播间并开始接收弹幕 / 人气票...');
+              try {
+                const res = await window.pywebview.api.start_roll();
+                if (!res || res.ok === false) {
+                  const msg = (res && res.error) || '启动失败，请先设置直播间';
+                  Message.error(msg);
+                  setStatus(msg);
+                  setRunning(false);
+                  return;
+                }
+                setRunning(true);
+                Message.success('已开始接收人气票并进行 Roll');
+                setStatus('运行中，可点击“停止”按钮终止本次 Roll');
+              } catch (e) {
+                console.error(e);
+                Message.error('启动失败，请检查后端日志');
+                setRunning(false);
+                setStatus('启动失败，请查看 roll.log 日志');
+              }
+              return;
+            }
+
+            // 已运行 -> 调用 stop_roll 停止
+            if (!window.pywebview.api.stop_roll) {
+              Message.error('后端未实现 stop_roll 接口');
+              return;
+            }
+            try {
+              const res = await window.pywebview.api.stop_roll();
+              if (!res || res.ok === false) {
+                const msg = (res && res.error) || '停止失败，请稍后重试';
+                Message.error(msg);
+                setStatus(msg);
+                return;
+              }
+              setRunning(false);
+              Message.success('已停止本次 Roll');
+              setStatus('已停止，如需继续请再次点击“开始”');
+            } catch (e) {
+              console.error(e);
+              Message.error('停止失败，请检查后端日志');
+              setStatus('停止失败，请查看 roll.log 日志');
+            }
+          };
+
+          return React.createElement(
+            'div',
+            { className: 'app-root' },
+            // Header
+            React.createElement(
+              'div',
+              { className: 'app-header' },
+              React.createElement('div', { className: 'app-title' }, '抖音直播人气票 Roll 工具'),
+              React.createElement(
+                'div',
+                { className: 'app-room' },
+                '当前直播间：',
+                roomId
+              )
+            ),
+            // Body
+            React.createElement(
+              'div',
+              { className: 'app-body' },
+              // Top bar text
+              React.createElement(
+                'div',
+                { className: 'top-bar' },
+                '赠送',
+                React.createElement('span', { className: 'primary' }, '人气票'),
+                'x1 加入'
+              ),
+              // Rank panel
+              React.createElement(
+                'div',
+                { className: 'panel', style: { flex: 1, minHeight: 260 } },
+                React.createElement(Table, {
+                  size: 'small',
+                  border: true,
+                  pagination: false,
+                  columns: columns,
+                  data: data,
+                  rowKey: 'rank',
+                  scroll: { y: 220 },
+                })
+              ),
+              // Logs panel
+              React.createElement(
+                'div',
+                { className: 'panel' },
+                React.createElement(
+                  'div',
+                  {
+                    className: 'logs-box',
+                    id: 'logs-box',
+                  },
+                  logs && logs.length
+                    ? logs.join('\n')
+                    : '暂无用户 Roll 点记录'
+                )
+              )
+            ),
+            // Footer
+            React.createElement(
+              'div',
+              { className: 'footer' },
+              React.createElement(
+                Button,
+                {
+                  type: 'primary',
+                  status: 'normal',
+                  long: false,
+                  size: 'large',
+                  // 未连接房间时禁用按钮；已连接时可随时开始/停止
+                  disabled: roomId === '未连接',
+                  onClick: handleClick,
+                  style: { width: 260 },
+                },
+                running ? '停止' : '开始'
+              ),
+              React.createElement('div', { className: 'footer-status' }, status)
+            )
+          );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(
+          React.createElement(App, null)
+        );
+      }
+    </script>
+  </body>
+</html>
+
+
+

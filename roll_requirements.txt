@@ -1,0 +1,6 @@
+requests==2.31.0
+betterproto==2.0.0b6
+websocket-client==1.7.0
+mini_racer==0.12.4
+pywebview==4.4.1
+PyExecJS==1.5.1

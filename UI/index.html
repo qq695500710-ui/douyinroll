@@ -1,0 +1,66 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Arco UMD 示例（线上资源）</title>
+    <!-- 使用 UI引用文档 中的线上资源，而不是本地 ./vendor -->
+    <link
+      rel="stylesheet"
+      href="https://your-site.example.com/UI/vendor/arco.index.css"
+    />
+    <style>
+      body { margin: 0; background: #f5f7fa; }
+      .container { max-width: 1080px; margin: 24px auto; padding: 0 16px; }
+      .card { background: #fff; border-radius: 8px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 16px; }
+      .title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- React / Arco 走线上 UMD 资源 -->
+    <script src="https://your-site.example.com/UI/vendor/react.production.min.js"></script>
+    <script src="https://your-site.example.com/UI/vendor/react-dom.production.min.js"></script>
+    <script src="https://your-site.example.com/UI/vendor/arco.min.js"></script>
+    <script>
+      // UMD 全局名在不同构建可能不同，这里做多重兜底
+      const ArcoLib =
+        window.arco ||
+        window.Arco ||
+        window['@arco-design/web-react'] ||
+        window.ArcoDesign ||
+        {};
+      const { Button, Table } = ArcoLib;
+      if (!Button || !Table) {
+        document.getElementById('root').innerHTML =
+          '<div style="padding:16px;color:#c00;font-weight:600">未找到 Arco UMD 全局变量，请确认 ./vendor/arco.min.js 已正确加载。</div>';
+      }
+      const columns = [
+        { title: 'ID', dataIndex: 'id' },
+        { title: '备注', dataIndex: 'remark' },
+        { title: '代理', dataIndex: 'proxy' },
+      ];
+      const data = [
+        { id: 1, remark: '示例-1', proxy: '直连' },
+        { id: 2, remark: '示例-2', proxy: 'socks5://127.0.0.1:1080' },
+      ];
+      const App = () => {
+        return React.createElement('div', { className: 'container' },
+          React.createElement('div', { className: 'card' },
+            React.createElement('div', { className: 'title' }, 'Arco UMD 离线示例'),
+            React.createElement(Button, { type: 'primary', onClick: () => alert('Hello Arco!') }, '测试按钮')
+          ),
+          React.createElement('div', { className: 'card' },
+            React.createElement('div', { className: 'title' }, '表格演示'),
+            React.createElement(Table, { columns, data })
+          )
+        );
+      };
+      ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+    </script>
+  </body>
+  </html>
+
+
+
