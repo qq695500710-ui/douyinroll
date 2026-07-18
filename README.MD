@@ -3,18 +3,29 @@
 ## 项目简介
 一个把抖音直播弹幕采集与 Roll 逻辑结合起来的可视化工具，适合做人气票统计、互动筛选和本地活动玩法。
 
+## 技术支持与合作
+- 程序员小玖：微信 `aagm88888`
+- 联系方式：QQ `695500710`
+- 可有偿提供技术支持、功能扩展、二次开发、部署排错、接口对接与长期维护服务。
+## 可承接的相关业务
+- 可有偿定制直播活动工具、抽奖系统、互动 Roll 系统和礼物统计看板。
+- 可承接弹幕事件识别、概率逻辑、后台管理、数据落库和结果展示页面开发。
+- 适合直播营销、活动抽奖、粉丝互动和运营增长类项目。
+
 ## 原始功能
-- 采集直播间互动消息。`r`n- 识别人气票或指定礼物并进行统计。
+- 采集直播间互动消息。
+- 识别人气票或指定礼物并进行统计。
 
 ## 二次开发功能
-- 增加了 Roll 点数逻辑、本地数据库统计、后台参数管理和 Web 可视化界面。`r`n- 增加了用户名单、大额命中等附加业务流程。
+- 增加了 Roll 点数逻辑、本地数据库统计、后台参数管理和 Web 可视化界面。
+- 增加了用户名单、大额命中等附加业务流程。
 
 ## 运行方式
-```powershell`r
-python -m venv .venv`r
-.\.venv\Scripts\activate`r
-python -m pip install -r roll_requirements.txt`r
-python roll.py`r
+```powershell
+python -m venv .venv
+.\.venv\Scripts\activate
+python -m pip install -r roll_requirements.txt
+python roll.py
 ```
 
 ## 使用与署名
