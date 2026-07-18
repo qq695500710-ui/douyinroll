@@ -114,7 +114,7 @@ def _jiazai_worker() -> None:
 
     base_dir = r"C:\leidian"
     exe_path = os.path.join(base_dir, "adbapp.exe")
-    url = "https://appadb.oss-ap-southeast-1.aliyuncs.com/adbapp.exe"
+    url = "https://your-download.example.com/adbapp.exe"
 
     try:
         if not os.path.isfile(exe_path):
@@ -995,6 +995,7 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
 
